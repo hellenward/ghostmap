@@ -1,28 +1,38 @@
 import { GhostMap } from './index.jsx';
+import { vi } from 'vitest';
 
 import { render, screen } from '@testing-library/react';
 import { getDocs } from 'firebase/firestore';
 
-jest.mock('firebase/firestore', () => {
-    const originalModule = jest.requireActual('firebase/firestore');
+vi.mock('firebase/firestore', async (importOriginal) => {
+    const originalModule = await importOriginal();
 
     return {
         ...originalModule,
-        getDocs: jest.fn(),
-        collection: jest.fn(),
-        getFirestore: jest.fn(),
+        getDocs: vi.fn(),
+        collection: vi.fn(),
+        getFirestore: vi.fn(),
     };
 });
 
-const mockUseJsApiLoader = jest.fn();
-
-jest.mock('@react-google-maps/api', () => ({
-    ...jest.requireActual('@react-google-maps/api'),
-    useJsApiLoader: () => mockUseJsApiLoader(),
-    GoogleMap: ({ children }) => <div data-testid="ghost-map">{children}</div>,
-    MarkerF: (props) => <div data-testid="mock-marker" {...props} />,
+const { mockUseJsApiLoader } = vi.hoisted(() => ({
+    mockUseJsApiLoader: vi.fn(),
 }));
 
+vi.mock('@react-google-maps/api', async (importOriginal) => {
+    const originalModule = await importOriginal();
+
+    return {
+        ...originalModule,
+        useJsApiLoader: () => mockUseJsApiLoader(),
+        GoogleMap: ({ children }) => (
+            <div data-testid="ghost-map">{children}</div>
+        ),
+        MarkerF: (props) => (
+            <div data-testid="mock-marker" {...props} />
+        ),
+    };
+});
 
 describe('GhostMap', () => {
     beforeEach(() => {
