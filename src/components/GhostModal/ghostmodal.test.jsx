@@ -2,7 +2,7 @@ import { GhostModal } from './';
 import { render, screen } from '@testing-library/react';
 
 describe('GhostModal', () => {
-    const onClose = jest.fn();
+    const onClose = vi.fn();
     const ghost = {
         name: 'Ghost Name',
         subtitle: 'Ghost Subtitle',

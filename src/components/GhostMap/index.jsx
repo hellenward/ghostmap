@@ -41,7 +41,7 @@ export const GhostMap = ({ ghosts, onGhostSelect }) => {
 
     const { isLoaded } = useJsApiLoader({
         id: 'google-map-script',
-        googleMapsApiKey: process.env.REACT_APP_GHOSTMAP_GOOGLE_MAPS_API_KEY,
+        googleMapsApiKey: import.meta.env.VITE_GHOSTMAP_GOOGLE_MAPS_API_KEY,
     })
 
     return isLoaded ? (

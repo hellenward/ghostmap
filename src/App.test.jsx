@@ -1,28 +1,35 @@
 import React from 'react';
+import { vi } from 'vitest';
 
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import App from './App';
 import { getDocs } from 'firebase/firestore';
 
-jest.mock('firebase/firestore', () => {
-  const originalModule = jest.requireActual('firebase/firestore');
+vi.mock('firebase/firestore', async (importOriginal) => {
+  const originalModule = await importOriginal();
 
   return {
     ...originalModule,
-    getDocs: jest.fn(),
-    collection: jest.fn(),
-    getFirestore: jest.fn(),
+    getDocs: vi.fn(),
+    collection: vi.fn(),
+    getFirestore: vi.fn(),
   };
 });
 
-jest.mock('@react-google-maps/api', () => ({
-  ...jest.requireActual('@react-google-maps/api'),
-  useJsApiLoader: () => ({
-    isLoaded: true,
-  }),
-  GoogleMap: ({ children }) => <div data-testid="ghost-map">{children}</div>,
-  MarkerF: (props) => <div data-testid="mock-marker" {...props} />,
-}));
+vi.mock('@react-google-maps/api', async (importOriginal) => {
+  const originalModule = await importOriginal();
+
+  return {
+    ...originalModule,
+    useJsApiLoader: () => ({ isLoaded: true }),
+    GoogleMap: ({ children }) => (
+      <div data-testid="ghost-map">{children}</div>
+    ),
+    MarkerF: (props) => (
+      <div data-testid="mock-marker" {...props} />
+    ),
+  };
+});
 
 describe('App', () => {
   beforeEach(() => {
